@@ -1,0 +1,28 @@
+// prisma/schema.prisma
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        Int          @id @default(autoincrement())
+  email     String       @unique
+  username  String       @unique
+  password  String
+  createdAt DateTime     @default(now())
+  scans     ScanResult[] // Relação com os scans
+}
+
+model ScanResult {
+  id        Int      @id @default(autoincrement())
+  domain    String
+  riskScore Int
+  scannedAt DateTime @default(now())
+  details   String   // Vamos salvar o JSON do resultado como string
+  userId    Int
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
